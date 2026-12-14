@@ -51,7 +51,7 @@ fn run() -> Result {
             if args.len() != 4 { return Err("Usage: cargo run -p xtask -- wasm PACKAGE OUT_DIR NAME".into()); }
             wasm(&args[1], &args[2], &args[3])
         }
-        _ => Err("Usage: cargo run -p xtask -- profile | verify-profile | serve [directory] | compose [profile atlas compatibility output pictulane] | wasm PACKAGE OUT_DIR NAME".into())
+        _ => Err("Usage: cargo run -p xtask -- profile | verify-profile | serve [directory] | compose [profile atlas compatibility output pictulane solwing] | wasm PACKAGE OUT_DIR NAME".into())
     }
 }
 fn tool(name: &str) -> PathBuf {
@@ -216,8 +216,8 @@ fn composition_output(output: &Path, inputs: &[&Path]) -> Result<PathBuf> {
     Ok(resolved)
 }
 fn compose(args: &[String]) -> Result {
-    if args.len() > 5 {
-        return Err("compose accepts at most five directories".into());
+    if args.len() > 6 {
+        return Err("compose accepts at most six directories".into());
     }
     let defaults = [
         "dist",
@@ -225,6 +225,7 @@ fn compose(args: &[String]) -> Result {
         "atlas/hosting",
         "site-dist",
         "tools/pictulane/dist",
+        "solwing/dist",
     ];
     let dirs: Vec<PathBuf> = defaults
         .iter()
@@ -233,10 +234,10 @@ fn compose(args: &[String]) -> Result {
             PathBuf::from(args.get(index).map(String::as_str).unwrap_or(fallback))
         })
         .collect();
-    let [profile, atlas, compatibility, output, pictulane] = dirs.as_slice() else {
+    let [profile, atlas, compatibility, output, pictulane, solwing] = dirs.as_slice() else {
         unreachable!()
     };
-    for input in [profile, atlas, compatibility, pictulane] {
+    for input in [profile, atlas, compatibility, pictulane, solwing] {
         if !input.is_dir() {
             return Err(format!("Missing build: {}", input.display()).into());
         }
@@ -244,12 +245,16 @@ fn compose(args: &[String]) -> Result {
     if !pictulane.join("index.html").is_file() || pictulane.join("TEST-ONLY").exists() {
         return Err("A production pictulane build is required".into());
     }
-    composition_output(output, &[profile, atlas, compatibility, pictulane])?;
+    if !solwing.join("index.html").is_file() || !solwing.join("assets").is_dir() {
+        return Err("A production SOLWING build is required".into());
+    }
+    composition_output(output, &[profile, atlas, compatibility, pictulane, solwing])?;
     fresh_dir(output)?;
     copy_tree(profile, output)?;
     copy_tree(atlas, &output.join("atlas"))?;
     copy_tree(compatibility, output)?;
     copy_tree(pictulane, &output.join("tools/pictulane"))?;
+    copy_tree(solwing, &output.join("solwing"))?;
     write(
         output.join("robots.txt"),
         format!(

@@ -1,0 +1,21 @@
+{
+  "name": "solwing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --base=/solwing/",
+    "build": "vite build --base=/solwing/",
+    "test": "bun test test"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@fontsource/barlow-condensed": "5.2.6",
+    "@fontsource/orbitron": "5.2.6"
+  },
+  "devDependencies": {
+    "vite": "7.3.6"
+  },
+  "overrides": {
+    "esbuild": "0.28.0"
+  }
+}
