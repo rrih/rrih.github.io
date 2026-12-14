@@ -26,8 +26,9 @@ jobs:
           name: profile
           path: dist/
           include-hidden-files: true
+  # The locked Playwright browser installers require a supported Ubuntu image.
   atlas:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: atlas
@@ -77,7 +78,7 @@ jobs:
           name: compatibility
           path: atlas/hosting/
   pictulane:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: tools/pictulane
@@ -124,7 +125,7 @@ jobs:
           path: solwing/dist/
   assemble:
     needs: [profile, atlas, pictulane, solwing]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
